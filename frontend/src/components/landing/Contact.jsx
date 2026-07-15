@@ -1,26 +1,38 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Send, CheckCircle2 } from 'lucide-react';
-import api from '../../api/axios.js';
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Mail, Send, CheckCircle2 } from "lucide-react";
+import api from "../../api/axios.js";
+import sendContactEmail from "../../../src/Services/email.js"
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
-  const [status, setStatus] = useState('idle');
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const [status, setStatus] = useState("idle");
+  const [error, setError] = useState("");
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus('loading');
-    setError('');
+    setStatus("loading");
+    setError("");
     try {
-      await api.post('/contact', form);
-      setStatus('success');
-      setForm({ name: '', email: '', subject: '', message: '' });
+      await sendContactEmail(form) ;
+      
+      setStatus("success");
+      // setForm({ name: "", email: "", subject: "", message: "" });
     } catch (err) {
-      setStatus('error');
-      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setStatus("error");
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
+      console.error("Error sending contact form:", err);
     }
   };
 
@@ -30,7 +42,7 @@ export default function Contact() {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6 }}
           className="mb-10 flex flex-col items-center"
         >
@@ -39,8 +51,8 @@ export default function Contact() {
             Questions, bugs, or a feature idea?
           </h2>
           <p className="mt-4 max-w-lg text-muted text-sm leading-relaxed">
-            Send it over — we read every message. Whether it's a platform we should add or
-            something that broke, tell us here.
+            Send it over — we read every message. Whether it's a platform we
+            should add or something that broke, tell us here.
           </p>
         </motion.div>
 
@@ -48,7 +60,7 @@ export default function Contact() {
           onSubmit={handleSubmit}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6 }}
           className="card space-y-4 p-6 sm:p-8 w-full max-w-xl text-left border border-border/80 bg-surface2/30 backdrop-blur-md"
         >
@@ -88,15 +100,21 @@ export default function Contact() {
             className="input-field resize-none"
           />
 
-          <button type="submit" disabled={status === 'loading'} className="btn-primary w-full shadow-[0_0_20px_rgba(76,141,255,0.15)]">
-            {status === 'loading' ? 'Sending...' : (
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            className="btn-primary w-full shadow-[0_0_20px_rgba(76,141,255,0.15)]"
+          >
+            {status === "loading" ? (
+              "Sending..."
+            ) : (
               <>
                 Send message <Send size={16} />
               </>
             )}
           </button>
 
-          {status === 'success' && (
+          {status === "success" && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -105,7 +123,9 @@ export default function Contact() {
               <CheckCircle2 size={16} /> Message sent. Thanks for reaching out!
             </motion.p>
           )}
-          {status === 'error' && <p className="text-sm text-hard text-center">{error}</p>}
+          {status === "error" && (
+            <p className="text-sm text-hard text-center">{error}</p>
+          )}
         </motion.form>
       </div>
     </section>

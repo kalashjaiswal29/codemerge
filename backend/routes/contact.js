@@ -8,6 +8,7 @@ const router = express.Router();
 // @desc   Public endpoint - store a contact/query/suggestion message
 router.post('/', async (req, res) => {
   try {
+    console.log("Data recieved in contact backend ", req.body)
     const { name, email, subject, message } = req.body;
 
     if (!name || !email || !message) {
